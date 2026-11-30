@@ -57,7 +57,6 @@ HeadroomEditor::HeadroomEditor(HeadroomProcessor &p)
     canvas.addAndMakeVisible(tab);
   }
   ampTab.setTooltip("Amp, cabinet and EQ");
-  pedalsTab.setTooltip("Stomp boxes before and after the amp");
   tunerTab.setTooltip("Tune your guitar, to standard or a tuning of your own");
   agentTab.setTooltip("Ask for a tone, and an AI on your own API key sets it up");
   canvas.addAndMakeVisible(presetBox);
@@ -700,6 +699,12 @@ void HeadroomEditor::refreshPedalsTab() {
       active > 0 ? "pedals " + juce::String::charToString(0x2022) + " " +
                        juce::String(active)
                  : juce::String("pedals"));
+  // And hovering it says which.
+  const auto on = pedalBoard.describeActive();
+  const juce::String tip = "Stomp boxes before and after the amp" +
+                           (on.isEmpty() ? juce::String() : "\n" + on);
+  if (pedalsTab.getTooltip() != tip)
+    pedalsTab.setTooltip(tip);
 }
 
 void HeadroomEditor::refreshMetronome() {

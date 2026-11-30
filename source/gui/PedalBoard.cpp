@@ -181,6 +181,7 @@ void drawArt(juce::Graphics &g, juce::Rectangle<float> area, Pedal::Art art, juc
 
 Pedal::Pedal(juce::AudioProcessorValueTreeState &state, const Spec &s)
     : spec(s) {
+  setName(spec.name);
   for (size_t i = 0; i < knobs.size(); ++i) {
     knobs[i] = std::make_unique<Knob>(state, spec.knobs[i].first, spec.knobs[i].second,
                                       Knob::Size::pedal);
@@ -293,6 +294,19 @@ int PedalBoard::getNumActive() const noexcept {
   for (auto &p : pedals)
     n += p->isOn() ? 1 : 0;
   return n;
+}
+
+juce::String PedalBoard::describeActive() const {
+  juce::StringArray lines;
+  for (size_t row = 0; row < 2; ++row) {
+    juce::StringArray on;
+    for (size_t i = 0; i < perRow; ++i)
+      if (const auto &pedal = pedals[row * perRow + i]; pedal->isOn())
+        on.add(pedal->getName());
+    if (!on.isEmpty())
+      lines.add((row == 0 ? "Into the amp: " : "After the cab: ") + on.joinIntoString(", "));
+  }
+  return lines.joinIntoString("\n");
 }
 
 void PedalBoard::resized() {

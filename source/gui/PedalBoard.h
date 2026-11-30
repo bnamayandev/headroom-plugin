@@ -67,6 +67,9 @@ public:
   void resized() override;
 
   int getNumActive() const noexcept;
+  /** The pedals that are on, in signal order, a line for each row that has
+      any: "Into the amp: fuzz, overdrive". Empty when every one is off. */
+  juce::String describeActive() const;
 
 private:
   static constexpr size_t perRow = 6;
